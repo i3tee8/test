@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IA Portal Build Brief</title>
+<meta name="claude:search" content="A build brief handing an Internal Audit SharePoint portal project to another Claude session that will construct it in the live tenant. It carries a paste-ready kickoff prompt, a verify-before-you-build checklist, the full page specification with brand palette and theme JSON, the SharePoint lists to create, decision rights and hard guardrails. Reads like an engineering runbook or a project handover document.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{
+  --navy:#000050; --blue:#1061FF; --cyan:#4BF5FF; --orange:#FF593C; --green:#00E66E;
+  --ground:#fff; --surface:#f4f7ff; --surface-2:#e9f1ff; --line:#dde8ff; --line-soft:#edf3ff;
+  --text:#101540; --text-2:#4d5680; --text-3:#6e79a3;
+  --primary:#1061ff; --ok:#00854f; --warn:#a4550c; --crit:#c7452f;
+  --shadow:0 1px 2px rgba(16,21,64,.05),0 4px 14px -8px rgba(16,21,64,.16);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#00002b; --surface:#050d38; --surface-2:#0a1560; --line:#1c2470; --line-soft:#151c5c;
+  --text:#eaf0ff; --text-2:#a8b6e8; --text-3:#8f9eda;
+  --primary:#4bf5ff; --ok:#00e66e; --warn:#e0a95c; --crit:#ff7a62;
+  --shadow:0 1px 2px rgba(0,0,20,.5),0 4px 16px -10px rgba(0,0,30,.7);
+}}
+:root[data-theme="dark"]{
+  --ground:#00002b; --surface:#050d38; --surface-2:#0a1560; --line:#1c2470; --line-soft:#151c5c;
+  --text:#eaf0ff; --text-2:#a8b6e8; --text-3:#8f9eda;
+  --primary:#4bf5ff; --ok:#00e66e; --warn:#e0a95c; --crit:#ff7a62;
+  --shadow:0 1px 2px rgba(0,0,20,.5),0 4px 16px -10px rgba(0,0,30,.7);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font-size:15px;line-height:1.6;
+  font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-family:Archivo,"Segoe UI",sans-serif;text-wrap:balance;letter-spacing:-.014em}
+a{color:var(--primary)}
+.mono{font-family:"IBM Plex Mono",monospace}
+.w{max-width:900px;margin:0 auto;padding-inline:22px}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+.top{background:var(--navy);color:#fff;padding-block:34px 30px}
+.top .eb{font-family:Archivo,sans-serif;font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--cyan)}
+.top h1{font-size:clamp(26px,4.2vw,36px);font-weight:700;margin:12px 0 0;color:#fff}
+.top p{color:#b9c6ef;margin:12px 0 0;font-size:16px;max-width:62ch}
+.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:12.5px;color:#8fa0d8;
+  font-family:"IBM Plex Mono",monospace}
+
+nav.toc{position:sticky;top:0;z-index:30;background:var(--ground);border-bottom:1px solid var(--line);
+  overflow-x:auto}
+nav.toc .w{display:flex;gap:4px;padding-block:9px}
+nav.toc a{font-family:Archivo,sans-serif;font-size:12.5px;font-weight:600;color:var(--text-2);
+  text-decoration:none;padding:6px 10px;border-radius:7px;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2);color:var(--primary)}
+
+section{padding-block:38px;scroll-margin-top:56px}
+section+section{border-top:1px solid var(--line)}
+.sn{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--primary)}
+section h2{font-size:24px;font-weight:700;margin-top:5px}
+section>.w>p{color:var(--text-2);margin:10px 0}
+section p strong,li strong{color:var(--text);font-weight:600}
+ul,ol{color:var(--text-2);padding-left:21px;margin:10px 0}
+li{margin:7px 0}
+
+.cp{position:relative;margin:16px 0}
+.cp .bx{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:16px 18px;
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.6;color:var(--text);
+  white-space:pre-wrap;word-break:break-word}
+.cp button{position:absolute;top:9px;right:9px;font-family:Archivo,sans-serif;font-size:11px;font-weight:600;
+  border:1px solid var(--line);background:var(--ground);color:var(--text-2);border-radius:6px;
+  padding:5px 10px;cursor:pointer}
+.cp button:hover{border-color:var(--primary);color:var(--primary)}
+.cpl{font-family:Archivo,sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--text-3);display:block;margin-bottom:7px}
+
+.chk{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0;box-shadow:var(--shadow)}
+.chk .r{display:flex;gap:13px;padding:13px 16px;border-top:1px solid var(--line-soft);align-items:flex-start}
+.chk .r:first-child{border-top:0}
+.chk input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--green);flex:none;cursor:pointer}
+.chk .t{min-width:0;flex:1}
+.chk .t b{display:block;font-family:Archivo,sans-serif;font-size:14.5px;font-weight:600;color:var(--text)}
+.chk .t span{display:block;font-size:13.5px;color:var(--text-2);margin-top:2px}
+.chk .r.done .t b{text-decoration:line-through;color:var(--text-3)}
+
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin:16px 0}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:13.5px}
+th{font-family:Archivo,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--text-3);text-align:left;padding:11px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line-soft);color:var(--text-2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--text);font-weight:600;font-family:Archivo,sans-serif;font-size:13px;white-space:nowrap}
+td code,p code,li code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:var(--surface-2);
+  padding:1.5px 5px;border-radius:4px;color:var(--text)}
+
+.note{border-left:3px solid var(--orange);background:var(--surface);border-radius:0 9px 9px 0;
+  padding:14px 17px;margin:16px 0;font-size:14.5px;color:var(--text-2)}
+.note.tip{border-left-color:var(--green)}
+.note.stop{border-left-color:var(--crit)}
+.note b{color:var(--text)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h4{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);
+  margin-bottom:10px}
+.card ul{margin:0;padding-left:19px;font-size:14px}
+.card.go{border-left:3px solid var(--green)}
+.card.ask{border-left:3px solid var(--orange)}
+
+.pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;padding:2px 8px;
+  border-radius:20px;border:1px solid var(--line);color:var(--text-2);margin-left:6px}
+.foot{border-top:1px solid var(--line);padding-block:28px;background:var(--surface);
+  color:var(--text-3);font-size:13px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+
+<header class="top"><div class="w">
+  <div class="eb">Internal Audit Excellence</div>
+  <h1>Portal build brief</h1>
+  <p>Everything the build session needs to take this over and run it in the live tenant — without reading the conversation it came from.</p>
+  <div class="meta"><span>Owner: Mohammed · SharePoint admin</span><span>Site: /teams/InternalAuditExc</span><span>Status: ready to build</span></div>
+</div></header>
+
+<nav class="toc"><div class="w">
+  <a href="#start">Kickoff prompt</a><a href="#verify">Verify first</a><a href="#page">The page</a>
+  <a href="#lists">Lists</a><a href="#initiative">Initiative Program</a><a href="#rights">Decision rights</a>
+  <a href="#never">Guardrails</a>
+</div></nav>
+
+<!-- 1 -->
+<section id="start"><div class="w">
+  <div class="sn">01</div>
+  <h2>Paste this into the build session</h2>
+  <p>Attach this page's link alongside it. Everything below the prompt is reference the build session reads once it starts.</p>
+
+  <div class="cp"><span class="cpl">Kickoff prompt</span><div class="bx" id="kick">You are leading the rebuild of our Internal Audit department portal in SharePoint Online. I am the site administrator and I am working alongside you in this browser.
+
+Site: https://mobily.sharepoint.com/teams/InternalAuditExc
+
+Read the build brief I have shared with you before doing anything. It carries the page specification, the brand palette, the SharePoint lists to create, my decision rights and the things you must never do.
+
+How I want you to work:
+
+1. VERIFY BEFORE YOU BUILD. The brief was written from screenshots and a description, not from the live site. Walk the tenant first and confirm every assumption in its "Verify first" section. Tell me where reality differs from the brief — those differences are the most useful thing you can give me today.
+
+2. BUILD ON A NEW PAGE, NOT THE HOME PAGE. Create a new page under Site Pages. Leave the current home page untouched and published until I say otherwise. We swap only when I approve.
+
+3. CAPTURE THE BASELINE FIRST. Before any change, record current visits and unique visitors from Site usage. We cannot prove this worked without it, and the number changes the moment we start.
+
+4. TAKE THE LEAD. Decide the small things yourself and keep moving. Bring me only the decisions the brief marks as mine. Do not ask permission for each web part.
+
+5. TELL ME WHAT YOU ARE DOING as you go, and what you need from me next, in one short line each time.
+
+Start with the verification walk. Report what you found before building anything.</div><button data-c>Copy</button></div>
+
+  <div class="note tip"><b>Attach these alongside the prompt:</b> this page, the 5-slide Initiative Program &amp; Digital Platform deck, and the standalone prototype HTML file. The prototype is the single clearest statement of the target — the build session should open it and treat it as the reference render.</div>
+</div></section>
+
+<!-- 2 -->
+<section id="verify"><div class="w">
+  <div class="sn">02</div>
+  <h2>Verify first — do not trust this brief</h2>
+  <p>Written from screenshots and conversation. Every line below is an assumption until the build session confirms it in the live tenant. Differences found here are worth more than a day of building.</p>
+
+  <div class="chk">
+    <label class="r"><input type="checkbox"><span class="t"><b>Site usage baseline</b><span>Settings → Site usage. Record visits, unique viewers, and the most-visited pages. Do this before touching anything — it is the only chance to get a clean before-figure.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>Site template</b><span>Assumed: a private group team site, so Full-width sections are not offered. Confirm in Site information. If it is a communication site, the Banner can run edge to edge and the layout improves.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>Who can open it</b><span>Site permissions. Assumed private group only. The whole "open it to the business" argument depends on this changing — but changing it is Mohammed's call, not yours.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>Is the custom theme applied</b><span>Change the look → Theme. A theme named "Internal Audit" was added to the tenant. Confirm it is selected on this site and that a link renders in brand blue.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>Web parts actually present</b><span>Open the Toolbox on a page. The design needs Banner, Editorial card, Quick links, Highlighted content, Markdown, Countdown timer, Events, People, Power BI, Microsoft Forms, Image gallery, News, Call to action, List, Agent link. Flag any that are missing.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>Power BI reality</b><span>Does a report already exist? Does Mohammed have a workspace? Do ordinary members hold a Power BI licence? Without licences they see a sign-in prompt where the dashboard should be.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>Copilot / Agent link</b><span>The ATHEER bot depends on it. If Agent link is absent or Copilot is not licensed, say so early — ATHEER becomes a roadmap item rather than a launch feature.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>IA Document Library structure</b><span>Folders, content types, and whether anything identifies methodology documents. Highlighted content should query by content type, not folder. If no content type exists, creating one is part of the job.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>Existing lists</b><span>Does anything already track engagements, issues, initiatives, vacation or CPE? Reuse beats rebuild, and a list in use carries data we must not strand.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>Real URLs</b><span>Collect the live targets: TeamMate+ sign-in, the Audit Manual file, the templates folder, the existing Analytics &amp; Innovation form, the CxO reporting form, the vacation plan, the mentorship tracker. Every placeholder link in the design needs one of these.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>Site Assets write access</b><span>Upload one test PNG. The icon set and any background images live here.</span></span></label>
+    <label class="r"><input type="checkbox"><span class="t"><b>News categories</b><span>Check what exists. The design needs methodology news kept separate from culture news.</span></span></label>
+  </div>
+
+  <div class="note"><b>Report the gap before building.</b> A short list of "the brief says X, the tenant has Y" is the first deliverable. It is cheaper to re-plan than to rebuild.</div>
+</div></section>
+
+<!-- 3 -->
+<section id="page"><div class="w">
+  <div class="sn">03</div>
+  <h2>The page</h2>
+  <p>Ten sections, top to bottom. Add the section first, set its background, then drop the parts in — SharePoint makes moving parts between columns awkward once a section fills.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>Section</th><th>Layout</th><th>Background</th><th>Web parts</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Hero</td><td>1 column</td><td>None</td><td>Banner — Overlap layout, navy image, dark overlay off</td></tr>
+      <tr><td>2</td><td>Go to</td><td>1 column</td><td>Neutral</td><td>Quick links — Tiles, six custom icons</td></tr>
+      <tr><td>3</td><td>Start here</td><td>3 columns</td><td>None</td><td>Editorial card ×3 — Color block</td></tr>
+      <tr><td>4</td><td>Assurance dashboard</td><td>1 column</td><td>Neutral</td><td>Power BI — one pinned report page</td></tr>
+      <tr><td>5</td><td>Engage</td><td>1 column</td><td>None</td><td>List + Forms + Text — Question of the week, ATHEER, CPE badges</td></tr>
+      <tr><td>6</td><td>Methodology + rail</td><td>Vertical section</td><td>None</td><td>Highlighted content, Markdown · rail: Countdown, Events, People, Agent link</td></tr>
+      <tr><td>7</td><td>Being audited</td><td>1 column</td><td>Soft</td><td>Call to action</td></tr>
+      <tr><td>8</td><td>Request + What changed</td><td>2 columns</td><td>None</td><td>Microsoft Forms, News (List layout)</td></tr>
+      <tr><td>9</td><td>People &amp; culture</td><td>1 column</td><td>Neutral</td><td>Image gallery (Brick) + Quick links for Our team, IdeIA, Breakfast fund</td></tr>
+      <tr><td>10</td><td>Footer</td><td>1 column</td><td>Neutral</td><td>Site activity</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note"><b>Backgrounds alternate deliberately</b> — None, Neutral, None, Neutral. That rhythm is most of what separates a designed page from a stack of web parts. <b>Strong is not in the list:</b> it renders as the bright brand blue, which is exhausting across a full band. Use it on one section at most, or none.</div>
+
+  <h3 style="margin-top:28px;font-size:17px">Brand palette</h3>
+  <p>Contrast decides each colour's job. Cyan and green are unreadable as text on white (1.3:1 and 1.7:1) but excellent on navy (14.2:1 and 11.2:1).</p>
+  <div class="tw"><table>
+    <thead><tr><th>Colour</th><th>Hex</th><th>Job</th></tr></thead>
+    <tbody>
+      <tr><td>Navy</td><td><code>#000050</code></td><td>Hero, Editorial card blocks, site mark, headings</td></tr>
+      <tr><td>Blue</td><td><code>#1061FF</code></td><td>Theme primary. Links, buttons, "in progress"</td></tr>
+      <tr><td>Cyan</td><td><code>#4BF5FF</code></td><td>Navy grounds only — eyebrows, hero button, accents</td></tr>
+      <tr><td>Green</td><td><code>#00E66E</code></td><td>Fills and chips. Closed / on track</td></tr>
+      <tr><td>Orange</td><td><code>#FF593C</code></td><td>Overdue, high-rated. Text needs <code>#C7452F</code> on white</td></tr>
+      <tr><td>White</td><td><code>#FFFFFF</code></td><td>Page ground; body text on navy</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cp"><span class="cpl">Theme JSON — if it still needs loading</span><div class="bx">{
+  "themePrimary":      "#1061FF",   "themeLighterAlt":      "#F5F9FF",
+  "themeLighter":      "#D9E6FF",   "themeLight":           "#B7D0FF",
+  "themeTertiary":     "#70A0FF",   "themeSecondary":       "#2D74FF",
+  "themeDarkAlt":      "#0F59EA",   "themeDark":            "#0D4DC9",
+  "themeDarker":       "#0A3A99",
+  "neutralLighterAlt": "#FBFBFC",   "neutralLighter":       "#F7F7F8",
+  "neutralLight":      "#EDEDF1",   "neutralQuaternaryAlt": "#DFDFE5",
+  "neutralQuaternary": "#D6D7DF",   "neutralTertiaryAlt":   "#BCBDCA",
+  "neutralTertiary":   "#9B9DAF",   "neutralSecondary":     "#747790",
+  "neutralPrimaryAlt": "#515474",   "neutralPrimary":       "#363A5F",
+  "neutralDark":       "#2A2F55",   "black":                "#1E234B",
+  "white":             "#FFFFFF"
+}</div><button data-c>Copy</button></div>
+
+  <h3 style="margin-top:28px;font-size:17px">Copy for the three Start here cards</h3>
+  <div class="cp"><span class="cpl">Editorial card ×3 — Color block</span><div class="bx">CARD 1  (darkest colour)
+Title:   New to the team
+Text:    Access, methodology and the people who unblock you — laid out for your first 30 days.
+Button:  Start onboarding
+
+CARD 2  (primary blue)
+Title:   Running an engagement
+Text:    Planning memo, RACM, sampling sheets, findings log, report shell and the QA checklist, in order.
+Button:  Open the toolkit
+
+CARD 3  (darkest colour)
+Title:   Requesting audit analytics
+Text:    Data extraction, reporting and analytics support for your engagement. Service catalogue and turnaround times inside.
+Button:  Submit a request          ← point this at the Forms section on this page, not an external link</div><button data-c>Copy</button></div>
+
+  <div class="cp"><span class="cpl">Banner + Call to action</span><div class="bx">BANNER
+Eyebrow: FY2026 · Group Internal Audit
+Title:   Everything an audit needs, one click from here.
+Text:    Methodology, templates, TeamMate+ and live issue status — owned and kept current by named people.
+Buttons: Open TeamMate+   ·   Audit Manual v4.2
+
+CALL TO ACTION  (section 7)
+Text:    Your department is being audited? What we will ask for, how long it takes, how findings get agreed,
+         and what closes an issue — in plain language.
+Button:  Read what to expect      ← one button only; two halves the click-through
+
+QUICK LINKS, in this order (order is the design):
+TeamMate+ · Audit Manual · Templates · Analytics · CxO Reporting · Leave Plan</div><button data-c>Copy</button></div>
+</div></section>
+
+<!-- 4 -->
+<section id="lists"><div class="w">
+  <div class="sn">04</div>
+  <h2>Lists to create</h2>
+  <p>These carry the live data behind the page. They are also the first data model of the in-house platform that comes later — so give every column a real type. Free text now means re-keying then.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>List</th><th>Columns</th><th>Feeds</th></tr></thead>
+    <tbody>
+      <tr><td>Engagements</td><td>Ref (text, unique) · Title · Status (choice: Planned / Fieldwork / Reporting / Closed) · Lead (person) · Start (date) · PlannedEnd (date) · ActualEnd (date) · RiskArea (choice)</td><td>Dashboard, plan progress</td></tr>
+      <tr><td>Issues</td><td>Ref · Engagement (lookup → Engagements) · Rating (choice: High / Medium / Low) · Owner (person) · DueDate (date) · Status (choice: Open / Closed) · ClosedDate · AgeDays (calculated)</td><td>Dashboard, issue ageing</td></tr>
+      <tr><td>Initiatives</td><td>Title · Proposer (person) · Submitted (date) · Stage (choice: Proposal / Assessment / Approval / Execution / Closed) · Assessment · Decision · ReviewDate</td><td>IdeIA form, Initiative Program</td></tr>
+      <tr><td>QuizQuestions</td><td>Week (number) · Question · OptionA–D · Correct (choice) · ManualRef</td><td>Question of the week</td></tr>
+      <tr><td>QuizResponses</td><td>Person · Week · Answer · Points (calculated) · SubmittedAt</td><td>Streaks, leaderboard</td></tr>
+      <tr><td>CPE</td><td>Person · ActivityDate · Hours (number) · Type (choice) · EvidenceLink</td><td>CPE progress, badges at 10 / 25 / 40 hrs</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note tip"><b>List formatting JSON is the one place you can really design.</b> Inside a list or library view, <code>background-color</code>, <code>border-radius</code>, <code>box-shadow</code>, <code>background-image</code> and the flex properties are all supported. That is where the progress bars, RAG chips and the leaderboard come from. Outside that rectangle you get what SharePoint gives you — modern pages accept no custom CSS or JavaScript.</div>
+</div></section>
+
+<!-- 5 -->
+<section id="initiative"><div class="w">
+  <div class="sn">05</div>
+  <h2>Initiative Program</h2>
+  <p>From the programme deck, and not yet reflected in the prototype. The portal is where this funnel lives.</p>
+  <p><strong>Proposal → Assessment → Approval → Reporting</strong>, with a maintained backlog reviewed monthly against the IA strategy.</p>
+  <ul>
+    <li><strong>Collect</strong> — the IdeIA initiative form writes into the Initiatives list. One form, not an email.</li>
+    <li><strong>Pipeline</strong> — Stage is a choice column, so the backlog is a grouped view, not a spreadsheet someone maintains.</li>
+    <li><strong>Backlog</strong> — a formatted view on the page showing what is proposed, assessed and approved, with counts.</li>
+    <li><strong>Monthly governance</strong> — a recurring review. A Countdown timer or an Events entry pointing at the review date keeps it visible.</li>
+  </ul>
+  <div class="note"><b>Decide who owns the monthly review before this ships.</b> A funnel with no named reviewer becomes a list of ideas nobody answered, which is worse than no form at all.</div>
+</div></section>
+
+<!-- 6 -->
+<section id="rights"><div class="w">
+  <div class="sn">06</div>
+  <h2>Decision rights</h2>
+  <div class="two">
+    <div class="card go">
+      <h4>Build session decides alone</h4>
+      <ul>
+        <li>Section order details and spacing</li>
+        <li>Copy wording and headline edits</li>
+        <li>Icon style, once a set is chosen</li>
+        <li>List column names and internal types</li>
+        <li>View formatting JSON</li>
+        <li>Which layout variant of a web part to use</li>
+        <li>Re-ordering Quick Links after usage data</li>
+      </ul>
+    </div>
+    <div class="card ask">
+      <h4>Comes to Mohammed</h4>
+      <ul>
+        <li>Anything that changes site permissions or audience</li>
+        <li>Setting the new page as the home page</li>
+        <li>Deleting or unpublishing existing content</li>
+        <li>Power BI workspace, dataset or row-level security</li>
+        <li>Naming real people in the People web part</li>
+        <li>Who owns the weekly question and the monthly initiative review</li>
+        <li>Anything that costs a licence</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- 7 -->
+<section id="never"><div class="w">
+  <div class="sn">07</div>
+  <h2>Guardrails</h2>
+  <p>This is a live intranet with real members. Mistakes are visible immediately and to everyone.</p>
+  <div class="note stop"><b>Never make the new page the home page without an explicit go-ahead.</b> Build it, show it, swap it when told.</div>
+  <div class="note stop"><b>Never delete or unpublish existing content.</b> Everything on the current page is carried forward, not dropped. If something looks redundant, say so and leave it.</div>
+  <div class="note stop"><b>Never change site permissions.</b> Opening the site to the organisation is the single highest-impact change here, and it is not yours to make.</div>
+  <div class="note stop"><b>Never score audit outcomes in the gamification.</b> Points go to answering the weekly question, logging CPE, mentoring and submitting ideas. Nothing for findings raised or issues closed — scoring those distorts the judgement the department exists to exercise, and an external QAIP assessor will ask about it.</div>
+  <div class="note stop"><b>Never ship a dead link.</b> Every placeholder in the design needs a real URL or the element comes out. A button to nowhere costs more trust than a missing feature.</div>
+  <div class="note"><b>Check it as someone else.</b> Open the finished page in a private window, and have one person outside Internal Audit try it. Things that work only because you are an admin are the most common failure here.</div>
+</div></section>
+
+<div class="foot"><div class="w">
+  Written from a design session, not from the live tenant. Treat every statement as an assumption to confirm.
+  Figures in the prototype are illustrative examples, not real audit data.
+</div></div>
+
+<script>
+document.querySelectorAll('[data-c]').forEach(b=>{
+  b.addEventListener('click',async()=>{
+    const t=b.previousElementSibling.textContent;
+    try{ await navigator.clipboard.writeText(t); b.textContent='Copied'; }
+    catch(e){
+      const r=document.createRange(); r.selectNodeContents(b.previousElementSibling);
+      const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent='Select + copy';
+    }
+    setTimeout(()=>b.textContent='Copy',1800);
+  });
+});
+document.querySelectorAll('.chk input').forEach(cb=>{
+  cb.addEventListener('change',()=>cb.closest('.r').classList.toggle('done',cb.checked));
+});
+</script>
+</body></html>
